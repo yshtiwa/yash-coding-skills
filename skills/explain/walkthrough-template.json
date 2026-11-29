@@ -1,0 +1,42 @@
+{
+  "title": "A short name for the change, in plain words",
+  "ticket": "03",
+  "one_line": "One full sentence: what the program can do now that it could not do before.",
+  "starting_point": "One or two sentences on what this page takes as already known, and what it will explain from zero.",
+  "example": {
+    "goes_in": "The real example this change was proven with, as it looks going in.",
+    "comes_out": "The same example as it looks coming out."
+  },
+  "picture": [
+    {"name": "A step that already existed", "plain": "One sentence on what it does.", "state": "before"},
+    {"name": "The step this change adds", "plain": "One sentence on what it does.", "state": "this"},
+    {"name": "A step not built yet", "plain": "One sentence on what it will do.", "state": "later"}
+  ],
+  "steps": [
+    {
+      "title": "What we did in this step, as a plain statement",
+      "plain": [
+        "First the reason: what problem this step solves, in words a newcomer follows.",
+        "Then what the code below does about it. Explain any technical word the moment it appears."
+      ],
+      "file": "path/from/the/repo/root.py",
+      "code": "copy the lines from the file exactly\nno more than 30 lines",
+      "lines": [
+        {"code": "a hard line, or part of one, copied from the code above", "plain": "What this line means in plain words, and why it is written this way."}
+      ],
+      "after": "Optional. One or two sentences on what we have now that this step is done.",
+      "question": {
+        "ask": "A question the reader can only answer by understanding the step.",
+        "options": [
+          {"text": "The right answer.", "right": true, "why": "Why it is right, in one or two sentences."},
+          {"text": "A mistake a newcomer would really make.", "why": "Why it is wrong, and what is true."},
+          {"text": "Another believable mistake.", "why": "Why it is wrong, and what is true."}
+        ]
+      }
+    }
+  ],
+  "trade_offs": ["One choice that was made and what it cost."],
+  "not_yet": ["One thing this change leaves for a later ticket."],
+  "words": [{"word": "A term the page uses", "meaning": "Its meaning in plain words."}],
+  "own_words_prompt": "In two or three sentences, in your own words: what does this change do, and why is it built this way?"
+}

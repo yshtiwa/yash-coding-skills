@@ -150,13 +150,18 @@ bigger path. Only you can ask for the smaller one.
 ### `/explain`: make it yours
 
 - **You type:** `/explain`.
-- **The agent:** shows the change as a picture built up one part at a time,
-  walks through each file, and points out the three lines a reviewer is
-  most likely to ask about.
-- **You are asked:** four questions, one at a time. If you get one wrong,
-  it tells you the answer straight away. It is not an exam.
-- **You get:** two or three sentences in the ticket, in your own words,
-  that you can say in review.
+- **The agent:** builds a page and opens it in your browser. The page shows
+  the change one step at a time: what was done and why, the file, the real
+  code, and the hard lines explained in plain words.
+- **You are asked:** one multiple-choice question per step. Pick a wrong
+  answer and it tells you why straight away, and you try again. It is not
+  an exam. Each step also has a box where you write anything that is still
+  unclear.
+- **At the end:** you write the change in two or three sentences of your
+  own, press "Copy my results", and paste them into the chat. The agent
+  answers every question you wrote and goes over the parts you missed.
+- **You get:** your own sentences saved in the ticket, ready to say in
+  review. The page stays on your computer in `.agent-notes/`.
 - **Say "you lost me"** at any point and it explains again more simply.
 
 ### `/pr`: package it for review
