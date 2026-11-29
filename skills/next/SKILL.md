@@ -5,7 +5,7 @@ description: Tells the user the one next step and the exact thing to type. Use w
 
 # Next
 
-The user is not an engineer and does not know the order of work. Look at
+The user may not know the order of work. Look at
 the repo and name the **one** next step. Never a menu.
 
 ## Look first
@@ -17,7 +17,8 @@ status written in a file is a claim; check it against what is really there.
 2. `.agent-notes/handoff.md`, if it exists.
 3. The tickets. `docs/agents/issue-tracker.md` says where they live; with no
    such file, look in `docs/tickets/`. Read each ticket's `Progress:` line
-   (ready, claimed, built, explained, done) and its blockers. A ticket with
+   (ready, claimed, built, done) and its blockers. An older `explained`
+   label means built. A ticket with
    no `Progress:` line is ready. If its code is already on disk, it was
    built before these skills were in use: the next step is `/ticket` for
    that ticket, to write its check; `/build` then starts from proving the
@@ -36,13 +37,12 @@ Take the first row that is true.
 | Something in the data looks real, or a secret is in the changed files | Stop. Tell the user what and where. Nothing else until it is dealt with. |
 | A handoff note exists | Follow "Pick up" in the `handoff` skill, then continue from the step the note names. |
 | The repo has no rules file (`CLAUDE.md` or `AGENTS.md`) | `/briefing` |
-| A ticket's `Progress:` claims more than the repo shows (marked built or explained, but tests are red, or the code does not do what the ticket says) | Treat it as claimed: `/build`. If the ticket and the code disagree about what was wanted, give a decision card first. |
+| A ticket's `Progress:` claims more than the repo shows (marked built, but tests are red, or the code does not do what the ticket says) | Treat it as claimed: `/build`. If the ticket and the code disagree about what was wanted, give a decision card first. |
 | A ticket is claimed, `Stakes: high`, with no `## Design` section | `/design` |
 | A ticket is claimed and not yet built (tests may be red; that is normal mid-build) | `/build` |
 | Tests fail and no ticket is in progress | `/bugfix` |
 | A ticket is built, `Stakes: high`, and `.agent-notes/NN-security.txt` is missing or says `open` | `/security` |
-| A ticket is built, not explained | `/explain` |
-| A ticket is explained, and its changes are not yet committed | `/pr` |
+| A ticket is built, and its changes are not yet committed | `/pr` |
 | A pull request has failing checks or new comments | `/pr` |
 | A pull request is approved and not merged | Give the user the merge command the repo's rules allow. |
 | Changed files that belong to no ticket | They are their own small change. Say which files, and use `/pr`. |
@@ -77,7 +77,12 @@ Where you are: <one sentence, with the ticket title>
 Next step: <one action in plain words>
 Type this: <the exact command or slash command>
 Why: <one sentence>
+Optional: <only right after a milestone (a ticket built, a bug fixed, a slice
+          finished): "/explain draws it step by step on one page">
 ```
+
+`/explain` is never the next step. It is offered, never required, and the
+user can type it at any time.
 
 If the user must decide something first, give a decision card instead: the
 call, your pick, what it changes, the evidence, the risk.

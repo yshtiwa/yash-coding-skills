@@ -91,8 +91,8 @@ Must fix: <findings with file:line and the fix, or "none">
 Should fix: <or "none">
 Needs your yes: <decisions for the user, or "none">
 Not checked: <what could not be checked and why, or "nothing">
-Next step: <open Must fix: "fix these" | clean, after a build: "explain it back" | otherwise "carry on">
-Type this: </build | /explain | /next>
+Next step: <open Must fix: "fix these" | clean, after a build: "package it for review" | otherwise "carry on">
+Type this: </build | /pr | /next>
 ```
 
 Findings that change product code go through `/build` like any other change.

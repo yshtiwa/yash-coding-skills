@@ -68,11 +68,11 @@ reviewer can disagree with them.
 | Who runs git? | All three let the agent commit; pstack lets it push and merge | The user runs every git command. Not negotiable here. |
 | Plan first? | Matt and Addy: yes. pstack: no, prototype instead | Plan first. The user cannot read code as a spec. Small experiments settle what talking cannot. |
 | Ask the user? | pstack: never block on the human | Ask about intent and anything that cannot be undone. Look up facts. |
-| Score or findings? | Matt and pstack refuse a number; the lead engineer wants 8 out of 10 | Both. Findings first, scores from the findings, and a nit can never fail a change. |
+| Score or findings? | Matt and pstack refuse a number; many teams want a score to gate on | Both. Findings first, scores from the findings, and a nit can never fail a change. |
 | Obey the judge? | The first draft said "do not argue". All three say check each finding | Fix it, or show the evidence that disproves it. Everything not fixed is shown to the user. |
-| How big is a change? | Addy: 300 lines is fine. Matt: one session's worth | About 100 non-test lines; split past 150. The lead engineer's number. |
+| How big is a change? | Addy: 300 lines is fine. Matt: one session's worth | About 100 non-test lines; split past 150. Small enough to read every line. |
 | Small functions? | Matt and pstack warn against many tiny pass-through functions | Small functions that each do one named job. A function that only forwards goes. |
-| Tests at which level? | Matt: one high place only. The lead engineer: unit tests of our logic | Unit tests of our own logic at function boundaries, plus one real run. |
+| Tests at which level? | Matt: one high place only. Common team practice: unit tests of our logic | Unit tests of our own logic at function boundaries, plus one real run. |
 | Always test first? | pstack: skip when a test is costly | Always, for our own logic. Pure wiring is covered by the real run and said so. |
 | Comments? | pstack deletes almost all | One short docstring per function. No comment that repeats code or tells history. |
 | A rule in CLAUDE.md? | All three: weakest option | Last resort, after structure, lint, test and pre-commit check. |
@@ -84,8 +84,10 @@ All three sources warn that heavy process on small changes is waste. This
 pack sizes every change first:
 
 - **Tiny** (a typo, a rename, one setting): `quick`, then a light `pr`. No
-  ticket, no judge, no explain-back.
-- **Normal:** `ticket`, `build`, `explain`, `pr`.
+  ticket, no judge.
+- **Normal:** `ticket`, `build`, `pr`. `explain` is optional at any point:
+  a page that walks through the change. It was a required step at first; it
+  became optional because waiting on it held up every change.
 - **High stakes** (personal data, money, stored formats, anything that
   cannot be undone): `design` before the build and `security` after it.
 
@@ -120,13 +122,15 @@ made-up repos. Results, and what is still untested, are in
 `evals/RESULTS.md`. Each new skill should arrive with at least three
 requests that should reach it and two that should not.
 
-## Open questions for the lead engineer
+## Settle these with your team before adopting the pack
 
-1. Is 8 out of 10 with cited findings the bar you want, or findings only?
-2. Small functions: is "one named job; no pure pass-throughs" your rule?
+These are defaults, not facts. A team will have its own answer to each.
+
+1. Is 8 out of 10 with cited findings the right bar, or findings only?
+2. Small functions: is "one named job; no pure pass-throughs" the rule?
 3. Comments: one docstring per function, or fewer?
 4. Commit format, and squash or keep each commit?
-5. Does this repo need the optional git guard turned on?
+5. Should the optional git guard be turned on?
 6. Which checks should the pipeline run, and does merging to the main
    branch release automatically?
-7. Which changes count as high stakes here?
+7. Which changes count as high stakes?

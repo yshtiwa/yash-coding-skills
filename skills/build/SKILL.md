@@ -162,6 +162,7 @@ Not checked: <or "nothing">
 Noticed, not touched: <or "nothing">
 Worth your attention: <the one part most worth a close look>
 Changed lines: <non-test> + <test>
-Next step: <normal: "explain it back, so you can answer for it in review" | high stakes: "check it for security and privacy first">
-Type this: </explain | /security>
+Next step: <normal: "package it for review" | high stakes: "check it for security and privacy first">
+Type this: </pr | /security>
+Optional: /explain draws this change step by step on one page.
 ```

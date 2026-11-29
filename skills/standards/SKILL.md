@@ -147,7 +147,7 @@ the repo's `CLAUDE.md` or `AGENTS.md`, then this file. Say so when it happens.
 
 A ticket's own check says "did we build the right thing". This list says "is
 it ready". Both must hold for every normal and high-stakes change. For a
-tiny change or a support change (section 10), items 1, 2 and 10 do not
+tiny change or a support change (section 10), items 1 and 2 do not
 apply; the rest do.
 
 1. The ticket's check passes, shown by a real run with a VERIFIED verdict.
@@ -159,7 +159,6 @@ apply; the rest do.
 7. Docs and decision records are true for the code as it now is.
 8. No secrets and no real personal data anywhere in the diff.
 9. There is a way to undo it, written down.
-10. The user has explained it back and can answer for it.
 
 ## 9. Excuses, and the answer to each
 
@@ -185,8 +184,8 @@ The process should cost about what a mistake would cost.
 | Stakes | What it looks like | The path |
 |---|---|---|
 | **Tiny** | A typo, wording, a rename with no change in behaviour, one setting value; about 20 lines; no logic | `/quick`, then `/pr` |
-| **Normal** | New or changed logic inside the existing shape | `/ticket`, `/build`, `/explain`, `/pr` |
-| **High** | Personal or sensitive data, money, logins or permissions, a stored format, an outside service, a step that cannot be undone, or a new shape other code will depend on | `/ticket`, `/design`, `/build`, `/security`, `/explain`, `/pr` |
+| **Normal** | New or changed logic inside the existing shape | `/ticket`, `/build`, `/pr` |
+| **High** | Personal or sensitive data, money, logins or permissions, a stored format, an outside service, a step that cannot be undone, or a new shape other code will depend on | `/ticket`, `/design`, `/build`, `/security`, `/pr` |
 
 When unsure between two rows, take the higher one. The user may move a
 change up a row at any time; only the user may move it down.
@@ -195,11 +194,13 @@ Other skills are tools for a moment, not steps in every ticket: `/bugfix`
 when something is broken, `/speed` when something is measurably slow,
 `/release` to set up automatic checks or put a change into use, `/briefing`
 when the agent keeps guessing, `/visualize` for a picture of the whole plan,
-and `/proof`, `/handoff` and `/lessons` as `/next` suggests them.
+`/explain` for a step-by-step page on any change or part of the code
+(optional, never a gate), and `/proof`, `/handoff` and `/lessons` as
+`/next` suggests them.
 
 ## Credits
 
-Built from common industry practice, the user's lead engineer's rules, and
+Built from common industry practice and
 three MIT-licensed skill packs: Matt Pocock's skills, Lauren Tan's pstack and
 Addy Osmani's agent-skills. The wording here is original. These standards are
-a starting point for the lead engineer to correct.
+a starting point for a team to correct.

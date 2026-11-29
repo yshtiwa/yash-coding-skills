@@ -1,6 +1,6 @@
 # NN: <Title that says what the user gets>
 
-**Progress:** ready | claimed | built | explained | done
+**Progress:** ready | claimed | built | done
 **Kind:** new behaviour | bug | structure only
 **Stakes:** normal | high
 **Blocked by:** <ticket titles, or "nothing">
@@ -21,7 +21,6 @@ no line numbers, no step-by-step instructions: the builder chooses how.
 
 What this ticket must not touch.
 
-<!-- The sections below are added by /ticket, /build and /explain. -->
+<!-- The sections below are added by /ticket and /build. -->
 <!-- ## Decisions -->
 <!-- ## How we will know it works -->
-<!-- ## What I can say about this -->

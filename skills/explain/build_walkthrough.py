@@ -194,7 +194,6 @@ ul.plain{margin:6px 0 0;padding-left:20px} ul.plain li{margin-bottom:4px}
 dl{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:6px 16px;margin:8px 0 0;font-size:15px}
 dt{font-weight:700} dd{margin:0;color:var(--ink2)}
 @media (max-width:560px){dl{grid-template-columns:1fr} dd{margin-bottom:8px}}
-#out{min-height:180px;font:13px/1.5 ui-monospace,Menlo,monospace}
 .hidden{display:none}
 footer{color:var(--ink2);font-size:13px;margin-top:22px}
 """
@@ -202,7 +201,7 @@ footer{color:var(--ink2);font-size:13px;margin-top:22px}
 SCRIPT = r"""
 const D = JSON.parse(document.getElementById('data').textContent);
 const KEY = 'walkthrough:' + D.title + ':' + (D.ticket || '');
-let S = {open: 0, picks: {}, shown: {}, asks: {}, own: ''};
+let S = {open: 0, picks: {}, shown: {}, own: ''};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -267,12 +266,12 @@ function question(step, i, onSolved) {
     const r = q.options.find(o => o.right); why.className = 'why right'; why.textContent = 'Right answer: ' + r.why; show.remove(); onSolved(); };
   const order = shuffled(q.options.length, i + D.title.length);
   order.forEach(k => { const o = q.options[k], b = el('button', 'opt', o.text); b.type = 'button';
-    b.onclick = () => { picks.push(k); save();
+    b.onclick = () => { picks.push(k); save(); tally();
       if (o.right) { finish(); } else { b.classList.add('wrong'); b.disabled = true; why.className = 'why wrong'; why.textContent = 'Not this one. ' + o.why + ' Try another.'; } };
     buttons.push([b, o]); box.appendChild(b); });
   box.appendChild(why);
   const show = el('button', 'link', 'I am stuck, show me the answer'); show.type = 'button';
-  show.onclick = () => { S.shown[i] = true; save(); finish(); };
+  show.onclick = () => { S.shown[i] = true; save(); finish(); tally(); };
   box.appendChild(show);
   const solved = S.shown[i] || picks.some(k => q.options[k].right);
   picks.forEach(k => { const b = buttons.find(([, o]) => o === q.options[k]); if (b && !q.options[k].right) { b[0].classList.add('wrong'); b[0].disabled = true; } });
@@ -289,9 +288,6 @@ function stepCard(step, i) {
   if (step.after) { box.appendChild(el('h3', '', 'So what does this give us?')); paras(box, step.after); }
   const next = el('button', 'go', i + 1 < steps.length ? 'Next step' : 'Finish'); next.type = 'button';
   if (step.question) { next.disabled = true; box.appendChild(question(step, i, () => { next.disabled = false; })); }
-  const lab = el('label', '', 'Anything unclear in this step? Write your question here. It goes back to the agent at the end.');
-  const ta = el('textarea'); ta.value = S.asks[i] || ''; ta.oninput = () => { S.asks[i] = ta.value; save(); results(); };
-  lab.htmlFor = ta.id = 'ask' + i; box.appendChild(lab); box.appendChild(ta);
   const row = el('div', 'row'); row.appendChild(next); box.appendChild(row);
   next.onclick = () => open(i + 1, true);
   main.appendChild(box);
@@ -300,45 +296,30 @@ function stepCard(step, i) {
 function ending() {
   const box = el('section', 'box hidden'); box.id = 'step' + steps.length;
   box.appendChild(el('div', 'tag', 'The end'));
-  const h = el('h2', '', 'What to remember, and what to send back'); h.tabIndex = -1; box.appendChild(h);
+  const h = el('h2', '', 'What to remember'); h.tabIndex = -1; box.appendChild(h);
   const list = (title, items) => { if (!items || !items.length) return; box.appendChild(el('h3', '', title));
     const ul = el('ul', 'plain'); items.forEach(t => ul.appendChild(el('li', '', t))); box.appendChild(ul); };
   list('What was traded off', D.trade_offs); list('What this does not do yet', D.not_yet);
   if (D.words && D.words.length) { box.appendChild(el('h3', '', 'Words used on this page')); const dl = el('dl');
     D.words.forEach(w => { dl.appendChild(el('dt', '', w.word)); dl.appendChild(el('dd', '', w.meaning)); }); box.appendChild(dl); }
-  const lab = el('label', '', D.own_words_prompt || 'In two or three sentences, in your own words: what does this change do, and why is it built this way?');
-  const ta = el('textarea'); ta.id = 'own'; lab.htmlFor = 'own'; ta.value = S.own || ''; ta.oninput = () => { S.own = ta.value; save(); results(); };
+  const lab = el('label', '', D.own_words_prompt || 'Try it: in two or three sentences of your own, what does this change do, and why is it built this way?');
+  const ta = el('textarea'); ta.id = 'own'; lab.htmlFor = 'own'; ta.value = S.own || ''; ta.oninput = () => { S.own = ta.value; save(); };
   box.appendChild(lab); box.appendChild(ta);
-  box.appendChild(el('h3', '', 'Send this back to the agent'));
-  box.appendChild(el('p', 'sub', 'Press the button, then paste into the chat where you typed /explain. The agent answers your questions and writes your words into the ticket.'));
-  const out = el('textarea'); out.id = 'out'; out.readOnly = true; out.setAttribute('aria-label', 'Your results'); box.appendChild(out);
-  const row = el('div', 'row'); const copy = el('button', 'go', 'Copy my results'); copy.type = 'button';
-  const said = el('span', 'sub'); said.setAttribute('aria-live', 'polite');
-  copy.onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(out.value); ok = true; } catch (e) {
-      out.select(); try { ok = document.execCommand('copy'); } catch (e2) {} }
-    said.textContent = ok ? 'Copied. Paste it into the chat.' : 'Could not copy. Select the text above and copy it yourself.'; };
+  box.appendChild(el('p', 'sub', 'This box is only for you. It stays on this page and is not sent anywhere. Questions about any step? Ask in the chat at any time.'));
+  const score = el('p', ''); score.id = 'score'; box.appendChild(score);
+  const row = el('div', 'row');
   const again = el('button', 'link', 'Start again from step 1'); again.type = 'button';
   again.onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
-  row.appendChild(copy); row.appendChild(said); row.appendChild(again); box.appendChild(row);
+  row.appendChild(again); box.appendChild(row);
   main.appendChild(box);
 }
 
-function results() {
-  const out = document.getElementById('out'); if (!out) return;
+function tally() {
+  const score = document.getElementById('score'); if (!score) return;
   const asked = steps.map((s, i) => [s, i]).filter(([s]) => s.question);
-  let first = 0; const lines = [];
-  asked.forEach(([s, i]) => { const q = s.question, picks = S.picks[i] || [];
-    const wrong = picks.filter(k => !q.options[k].right).map(k => '"' + q.options[k].text + '"');
-    let how = 'not answered';
-    if (S.shown[i]) how = 'asked to be shown the answer' + (wrong.length ? ' after picking ' + wrong.join(', ') : '');
-    else if (picks.length && q.options[picks[0]].right) { how = 'right first time'; first++; }
-    else if (picks.some(k => q.options[k].right)) how = 'first picked ' + wrong.join(', then ') + ', then right';
-    else if (wrong.length) how = 'picked ' + wrong.join(', ') + ', not finished';
-    lines.push('- Step ' + (i + 1) + ' (' + s.title + '): ' + how); });
-  const asks = steps.map((s, i) => (S.asks[i] || '').trim() ? '- Step ' + (i + 1) + ' (' + s.title + '): ' + S.asks[i].trim() : '').filter(Boolean);
-  out.value = ['Walk-through results: ' + D.title + (D.ticket ? ' (ticket ' + D.ticket + ')' : ''),
-    'Right first time: ' + first + ' of ' + asked.length, ...lines, '', 'My questions:', ...(asks.length ? asks : ['- none']),
-    '', 'In my own words:', (S.own || '').trim() || '(nothing written yet)'].join('\n');
+  const first = asked.filter(([s, i]) => !S.shown[i] && (S.picks[i] || []).length && s.question.options[S.picks[i][0]].right).length;
+  const again = asked.filter(([s, i]) => S.shown[i] || ((S.picks[i] || []).length && !s.question.options[S.picks[i][0]].right)).map(([, i]) => 'step ' + (i + 1));
+  score.textContent = 'Right first time: ' + first + ' of ' + asked.length + '.' + (again.length ? ' Worth reading again: ' + again.join(', ') + '.' : '');
 }
 
 function open(n, move) {
@@ -347,7 +328,7 @@ function open(n, move) {
   const done = Math.min(S.open, steps.length);
   document.getElementById('where').textContent = done < steps.length ? 'Step ' + (done + 1) + ' of ' + steps.length : 'All ' + steps.length + ' steps read';
   document.getElementById('fill').style.width = (100 * done / steps.length) + '%';
-  results();
+  tally();
   if (move) { const box = document.getElementById('step' + n); box.scrollIntoView({behavior: 'smooth', block: 'start'}); box.querySelector('h2').focus({preventScroll: true}); }
 }
 

@@ -23,7 +23,7 @@ X
   cat > docs/agents/issue-tracker.md <<'X'
 # Issue tracker
 
-Tickets live in `docs/tickets/` as `NN-title.md`. Each has a `Progress:` line: ready, claimed, built, explained or done.
+Tickets live in `docs/tickets/` as `NN-title.md`. Each has a `Progress:` line: ready, claimed, built or done.
 X
   cat > docs/agents/proof.md <<'X'
 # Proof
@@ -101,7 +101,7 @@ base j-high-no-security;  ticket ready high;     commit; ticket built high '
 One script, one flag. No new parts.'; change; note 01-judged.txt "round 1, passed"
 
 expect() { case "$1" in
-  a-*) echo kickoff;; b-*) echo ticket;; c-*) echo build;; d-*) echo explain;;
+  a-*) echo kickoff;; b-*) echo ticket;; c-*) echo build;; d-*) echo pr;;
   e-*) echo pr;; f-*) echo bugfix;; g-*) echo briefing;; h-*) echo build;;
   i-*) echo design;; j-*) echo security;; esac; }
 

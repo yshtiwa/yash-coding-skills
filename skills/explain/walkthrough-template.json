@@ -38,5 +38,5 @@
   "trade_offs": ["One choice that was made and what it cost."],
   "not_yet": ["One thing this change leaves for a later ticket."],
   "words": [{"word": "A term the page uses", "meaning": "Its meaning in plain words."}],
-  "own_words_prompt": "In two or three sentences, in your own words: what does this change do, and why is it built this way?"
+  "own_words_prompt": "Try it: in two or three sentences of your own, what does this change do, and why is it built this way?"
 }

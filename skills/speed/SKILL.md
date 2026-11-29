@@ -97,6 +97,7 @@ Changed: <the one thing, or the list of kept changes>
 Tried and undone: <list, or "none">
 Guard: <the check added>
 Verdict: <faster | no measurable difference | inconclusive>
-Next step: explain it back.
-Type this: /explain
+Next step: package it for review.
+Type this: /pr
+Optional: /explain draws this change step by step on one page.
 ```

@@ -10,7 +10,7 @@ these as a snapshot, not a guarantee.
 |---|---|
 | `check-structure.sh` | All checks passed, 18 skills |
 | `hooks/test-guard.sh` | All checks passed, about 60 commands |
-| `run-next-scenarios.sh` | 10 of 10: `/next` named the right skill in every made-up repo |
+| `run-next-scenarios.sh` | 10 of 10: `/next` named the right skill in every made-up repo (re-run 29 Nov after `/explain` became optional: a built ticket now goes to `/pr`) |
 | `run-triggers.sh` | 56 of 59 requests reached the expected skill |
 | `visualize/build_overview.py` | Run on a real 12-ticket plan and on a mixed-state copy of it; both pictures were checked by eye |
 

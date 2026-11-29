@@ -5,8 +5,7 @@ description: Make a tiny, safe change without the full ticket process. Use for a
 
 # Quick
 
-Ceremony should match the stakes. A typo does not need a ticket, a judge
-and an explain-back. This is the short path for changes that cannot
+Ceremony should match the stakes. A typo does not need a ticket or a judge. This is the short path for changes that cannot
 surprise anyone.
 
 ## 1. Check it really is tiny
@@ -58,6 +57,6 @@ Next step: package it.
 Type this: /pr
 ```
 
-`/pr` treats this as a support change: no judge and no explain-back. It
+`/pr` treats this as a support change: no ticket and no judge. It
 checks the five conditions above against the diff again, and the scan and
 one-change-per-commit still apply.

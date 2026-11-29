@@ -2,8 +2,8 @@
 
 Eighteen skills for Claude Code that take a piece of software work from an
 idea to a change a reviewer can accept. The AI agent writes the code. You
-decide what gets built, check it, explain it back, and run every command
-that changes the codebase.
+decide what gets built, check it, and run every command that changes the
+codebase. Any change can be explained to you step by step, whenever you want.
 
 You do not need to be a programmer to use them. Every skill ends by telling
 you the next thing to type.
@@ -40,10 +40,12 @@ A normal day looks like this:
 /next      ->  "Ticket 03 is ready. Type /ticket"
 /ticket    ->  asks you questions, writes down how we will know it works
 /build     ->  writes the tests and the code, runs it for real, gets it judged
-/explain   ->  walks you through it and asks what a reviewer would ask
 /pr        ->  checks everything once more and hands you the commands to run
 /next      ->  "Start a new session, then type /ticket"
 ```
+
+At any point, `/explain` opens a page that walks you through a change one
+step at a time. It is optional; every milestone offers it.
 
 ## 2. Words you will see
 
@@ -87,7 +89,7 @@ A normal day looks like this:
 | Have the agent write the code for an open ticket | `/build` |
 | Fix a typo, some wording, a rename, one setting | `/quick` |
 | Fix something that is broken or a failing test | `/bugfix` |
-| Understand what was just built | `/explain` |
+| Understand a change, or any part of the code, step by step (optional, any time) | `/explain` |
 | Save the work and send it for review | `/pr` |
 | Deal with review comments or failing checks on a pull request | `/pr` |
 | Check a change is safe (security, privacy) | `/security` |
@@ -107,8 +109,8 @@ the change for you; this table is so you can check it.
 | Size | What it looks like | Path |
 |---|---|---|
 | **Tiny** | A typo, wording, a rename that changes no behaviour, one setting. About 20 lines. No new logic. | `/quick` then `/pr` |
-| **Normal** | New or changed logic that fits the way the code is already shaped. | `/ticket` → `/build` → `/explain` → `/pr` |
-| **High stakes** | Touches personal or sensitive data, money, logins, a stored file format, an outside service, something that cannot be undone, or a new shape other code will rely on. | `/ticket` → `/design` → `/build` → `/security` → `/explain` → `/pr` |
+| **Normal** | New or changed logic that fits the way the code is already shaped. | `/ticket` → `/build` → `/pr` |
+| **High stakes** | Touches personal or sensitive data, money, logins, a stored file format, an outside service, something that cannot be undone, or a new shape other code will rely on. | `/ticket` → `/design` → `/build` → `/security` → `/pr` |
 
 If it is between two sizes, use the bigger one. You can always ask for the
 bigger path. Only you can ask for the smaller one.
@@ -146,23 +148,6 @@ bigger path. Only you can ask for the smaller one.
   it after three rounds, the change is getting too big, or something cannot
   be undone. It gives you a short "decision card": the choice, its pick,
   what changes, the evidence, the risk.
-
-### `/explain`: make it yours
-
-- **You type:** `/explain`.
-- **The agent:** builds a page and opens it in your browser. The page shows
-  the change one step at a time: what was done and why, the file, the real
-  code, and the hard lines explained in plain words.
-- **You are asked:** one multiple-choice question per step. Pick a wrong
-  answer and it tells you why straight away, and you try again. It is not
-  an exam. Each step also has a box where you write anything that is still
-  unclear.
-- **At the end:** you write the change in two or three sentences of your
-  own, press "Copy my results", and paste them into the chat. The agent
-  answers every question you wrote and goes over the parts you missed.
-- **You get:** your own sentences saved in the ticket, ready to say in
-  review. The page stays on your computer in `.agent-notes/`.
-- **Say "you lost me"** at any point and it explains again more simply.
 
 ### `/pr`: package it for review
 
@@ -255,15 +240,29 @@ See [section 5](#5-the-main-path-step-by-step).
   the original failure is gone, and then has the fix judged like any change.
 - **You get:** the cause with file and line, the fix, the proof, and the
   cheap signal that would have shown the problem sooner.
-- **Next:** `/explain`.
+- **Next:** `/pr`.
 
-### `/explain`
-See [section 5](#5-the-main-path-step-by-step).
+### `/explain` (optional, any time)
+- **Use it when** you want to understand a change or a part of the code.
+  `/explain` alone covers the latest change, `/explain 03` covers ticket 03,
+  and `/explain` plus a file or topic covers that part of the code. Every
+  milestone (a ticket built, a bug fixed) offers it; nothing waits on it.
+- **What happens:** the agent builds a page and opens it in your browser.
+  It goes one step at a time: what was done and why, the file, the real
+  code, and the hard lines explained in plain words. Every piece of code on
+  the page is checked against the file it came from.
+- **You are asked:** one multiple-choice question per step. Pick a wrong
+  answer and it tells you why straight away, and you try again. At the end
+  it shows how many you got right first time and which steps are worth
+  reading again. Nothing is sent back; the page is the whole thing.
+- **Questions:** ask in the chat at any time. Say "you lost me" and it
+  explains again more simply.
+- **Next:** the agent gives the next step as soon as the page is open.
 
 ### `/pr`
 See [section 5](#5-the-main-path-step-by-step). Small supporting changes
 (docs, a new check, the proof recipe, a `/quick` change) take a lighter
-lane with no judge and no explain-back.
+lane with no ticket and no judge.
 
 ### `/security`
 - **Use it when** work takes input from outside, handles personal or
@@ -288,7 +287,7 @@ lane with no judge and no explain-back.
   change that is not clearly faster is undone.
 - **You get:** before and after numbers, what was kept, what was tried and
   undone, and a check that stops it getting slow again.
-- **Next:** `/explain`.
+- **Next:** `/pr`.
 
 ### `/release`
 - **Use it when** the repo has no automatic checks, when a change is about
@@ -382,7 +381,7 @@ as they are first needed.
 | `.agent-notes/` | Working notes: handoff, build logs, what you have learned, the overview picture | No (ignored) |
 
 A ticket's `Progress:` line moves through: `ready` → `claimed` → `built` →
-`explained` → `done`.
+`done`.
 
 ## 9. Methodology
 
@@ -393,8 +392,8 @@ An AI agent can write most of the code. Three things still go wrong:
 1. **It builds the wrong thing.** You thought it understood. It did not.
 2. **It says it is done when it is not.** Tests pass, but the real program
    was never run, or a test was quietly weakened.
-3. **You cannot answer for code you did not write,** so review becomes
-   guesswork.
+3. **Nobody understands the code,** because nobody typed it. It works
+   until it has to be changed.
 
 The skills are built to close those three gaps.
 
@@ -402,7 +401,7 @@ The skills are built to close those three gaps.
 
 | Role | Does | Does not |
 |---|---|---|
-| **You** | Decide what to build, answer questions, explain the change back, run the commands that change the codebase | Type code, or rank technical options you cannot judge |
+| **You** | Decide what to build, answer questions, read the change, run the commands that change the codebase | Type code, or rank technical options you cannot judge |
 | **The builder agent** | Looks up facts, writes tests and code, runs the real thing, fixes findings | Commit, push, merge, or review its own work |
 | **The judge agent** | Reads the change fresh and tries to break it | See the builder's reasoning, change files, start other agents |
 
@@ -421,9 +420,9 @@ actually there. That is why builder and judge are separate.
    VERIFIED or INCONCLUSIVE. Inconclusive is not a pass.
 5. **Judged by a fresh agent.** Findings first, each with a file, a line
    and the rule broken; scores come from the findings. Three rounds at most.
-6. **You can answer for it.** A normal or high-stakes change is not
-   committed until you have had it explained and been asked what a
-   reviewer would ask. (A tiny change is shown to you as a diff instead.)
+6. **You can understand it whenever you want.** Every milestone offers a
+   step-by-step page on the change, with the real code in plain words and
+   a question per step. It is optional, so it never holds up the work.
 7. **Every correction becomes a check.** A mistake caught once should fail
    automatically next time. A written rule is the last resort.
 8. **Effort matches the stakes.** A typo takes the short path; a change to
@@ -432,13 +431,13 @@ actually there. That is why builder and judge are separate.
 ### What "done" means
 
 For a normal or high-stakes change, three bars, all required. A tiny change
-skips the judge and the explain-back but keeps every other check.
+skips the ticket and the judge but keeps every other check.
 
 - **The ticket's own check:** did we build what was asked?
 - **The standing definition of done:** new tests that fail without the
   change; all tests, lint and format green; edge cases handled; no lowered
   bar; within the size rule; docs still true; no secrets or real personal
-  data; a written way to undo it; explained back.
+  data; a written way to undo it.
 - **The judge:** every score 8 or more out of 10, and no "must fix" open.
 
 ### What it covers

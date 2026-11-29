@@ -44,8 +44,8 @@ from pathlib import Path
 STATES = ["ready", "claimed", "built", "explained", "done"]
 STEP_LABEL = {
     "claimed": "being built",
-    "built": "built, to be explained",
-    "explained": "explained, to be packaged",
+    "built": "built, ready to package",
+    "explained": "built, ready to package",
 }
 CARD_H, GAP_X, GAP_Y, PAD = 112, 44, 16, 12
 MAP_WIDTH, MAX_CARD_W, MIN_CARD_W = 1100, 220, 140

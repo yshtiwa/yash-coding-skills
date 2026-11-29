@@ -103,8 +103,9 @@ Judge: passed in round <n>
 Same fault elsewhere: <places, or "none found">
 Would have caught it: <the signal you propose>
 Not checked: <or "nothing">
-Next step: <normal: "explain it back" | high stakes: "check it for security and privacy first">
-Type this: </explain | /security>
+Next step: <normal: "package it for review" | high stakes: "check it for security and privacy first">
+Type this: </pr | /security>
+Optional: /explain draws this change step by step on one page.
 ```
 
 If this bug came up in the middle of another ticket and the fix is not part
