@@ -9,6 +9,23 @@ Usage:
   build_overview.py TICKETS_DIR [TICKETS_DIR ...] --out FILE
       [--title TEXT] [--goal TEXT] [--later "Name: one line" ...]
       [--assume NN=state ...] [--note TEXT]
+      [--story FILE.json] [--decisions-dir DIR]
+
+The story file is optional and holds the words a newcomer needs: what the
+project is, how the data flows, and the decisions made. Its shape:
+
+  {"about": {"problem": "...", "who": "...", "outcome": "..."},
+   "flow": [{"name": "...", "plain": "...", "goes_in": "...",
+             "comes_out": "...", "tickets": ["01", "02"]}],
+   "decisions": [{"question": "...", "choice": "...", "why": "...",
+                  "instead_of": "...", "source": "docs/adr/0001-x.md",
+                  "open": false}],
+   "tickets": {"01": "one plain sentence on what this ticket delivers"},
+   "not_doing": ["..."],
+   "words": [{"word": "...", "meaning": "..."}]}
+
+With --decisions-dir, every decision record in that folder must be named as
+the source of some decision in the story, or the script says which is missing.
 
 A TICKETS_DIR holds files named NN-something.md. If its parent folder has a
 spec.md, that spec's first heading names the slice.
@@ -18,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import re
 from dataclasses import dataclass, field
 from datetime import date
@@ -43,6 +61,7 @@ class Ticket:
     stakes: str = ""
     blocked_by: list[str] = field(default_factory=list)
     outside_blocker: str = ""
+    summary: str = ""
     level: int = 0
     row: int = 0
 
@@ -75,13 +94,25 @@ def read_ticket(path: Path) -> Ticket | None:
     blocked = re.search(r"^\**Blocked by:?\**:?\s*(.+)$", text, re.MULTILINE | re.IGNORECASE)
     if blocked:
         ticket.blocked_by, ticket.outside_blocker = split_blockers(blocked.group(1))
+    what = re.search(r"(?:\*\*What to build:?\*\*:?\s*|^##\s*What to build\s*\n+)(.+)", text, re.MULTILINE | re.IGNORECASE)
+    if what:
+        ticket.summary = first_sentence(what.group(1))
     return ticket
+
+
+def first_sentence(text: str) -> str:
+    """The first sentence of a paragraph, without markdown marks."""
+    plain = re.sub(r"[`*_]", "", text).strip()
+    end = re.search(r"(?<=[a-z0-9)])\.(\s|$)", plain)
+    sentence = plain[: end.start() + 1] if end else plain
+    return sentence if len(sentence) <= 240 else sentence[:237].rstrip() + "..."
 
 
 def split_blockers(line: str) -> tuple[list[str], str]:
     """Split a 'Blocked by' line into ticket numbers and any other blocker in words."""
-    numbers = [n.zfill(2) for n in re.findall(r"\b(\d{1,3})\b", line)]
-    rest = re.sub(r"\b\d{1,3}\b", "", line)
+    ticket_number = r"(?<![\w-])\d{1,2}(?![\w-])"  # one or two digits standing alone
+    numbers = [n.zfill(2) for n in re.findall(ticket_number, line)]
+    rest = re.sub(ticket_number, "", line)
     rest = re.sub(r"\b(and|none|nothing|can start immediately)\b", "", rest, flags=re.IGNORECASE)
     rest = rest.strip(" ,.;()*")
     return numbers, rest
@@ -275,6 +306,34 @@ display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hi
 .later{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
 .later div{border:1.5px dashed var(--rule);border-radius:10px;padding:10px 12px;color:var(--ink2);font-size:14px}
 .later b{display:block;color:var(--ink)}
+.about{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
+.about div{border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.about b{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);margin-bottom:4px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-top:12px}
+.stage{border:1.5px solid var(--rule);border-radius:10px;padding:10px 12px;position:relative}
+.stage h3{font-size:16px;margin:2px 0 4px}
+.stage p{margin:0 0 6px;font-size:14px}
+.stage .io{font-size:13px;color:var(--ink2)} .stage .by{font-size:12px;color:var(--ink2);margin:0}
+.stage .step{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px}
+.stage.done{border-color:var(--done);background:var(--done-t)} .stage.done .step{color:var(--done)}
+.stage.doing{border-color:var(--doing);background:var(--doing-t)} .stage.doing .step{color:var(--doing)}
+.stage.waiting{border-style:dashed} .stage.waiting .step{color:var(--wait)}
+details{margin-top:14px} summary{cursor:pointer;font-weight:600}
+.deliver{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+.deliver td{border-top:1px solid var(--rule);padding:8px 8px;vertical-align:top}
+.deliver .n{font-weight:700;color:var(--ink2);width:34px}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:10px;border:1px solid;white-space:nowrap}
+.pill.done{color:var(--done);border-color:var(--done)} .pill.doing{color:var(--doing);border-color:var(--doing)}
+.pill.ready{color:var(--ready);border-color:var(--ready)} .pill.waiting{color:var(--wait);border-color:var(--rule)}
+.decs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:10px}
+.dec{border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.dec h3{font-size:16px;margin:0 0 6px} .dec p{margin:0 0 6px;font-size:14px}
+.dec .src{color:var(--ink2);font-size:12px;margin:0}
+.open{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--doing);border:1px solid var(--doing);border-radius:8px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+.plain{margin:8px 0 0;padding-left:20px;font-size:14px} .plain li{margin-bottom:4px}
+.words{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:6px 16px;margin:10px 0 0;font-size:14px}
+.words dt{font-weight:700} .words dd{margin:0;color:var(--ink2)}
+@media (max-width:560px){.words{grid-template-columns:1fr}.words dd{margin-bottom:8px}}
 .note{background:var(--doing-t);border-left:4px solid var(--doing);padding:10px 14px;border-radius:6px;margin:14px 0;font-size:14px}
 footer{color:var(--ink2);font-size:13px;margin-top:22px}
 """
@@ -289,51 +348,168 @@ KEY = (
 )
 
 
-def render(title: str, goal: str, slices: list[Slice], later: list[str], note: str) -> str:
-    """Build the whole page."""
-    everything = [t for s in slices for t in s.tickets]
+def esc(value: object) -> str:
+    return html.escape(str(value or ""))
+
+
+def draw_about(about: dict) -> str:
+    """Three boxes a newcomer reads first: the problem, who it is for, what they get."""
+    boxes = [("The problem", about.get("problem")), ("Who it is for", about.get("who")), ("What they get", about.get("outcome"))]
+    cells = "".join(f"<div><b>{label}</b>{esc(text)}</div>" for label, text in boxes if text)
+    if not cells:
+        return ""
+    return f'<section class="slice"><h2>What this project is</h2><div class="about">{cells}</div></section>'
+
+
+def stage_status(numbers: list[str], by_number: dict[str, Ticket]) -> str:
+    """How far along one stage of the flow is, from the tickets that build it."""
+    known = [by_number[n] for n in numbers if n in by_number]
+    if not known:
+        return "plain"
+    if all(t.is_done for t in known):
+        return "done"
+    if any(t.is_done or t.progress in STEP_LABEL for t in known):
+        return "doing"
+    return "waiting"
+
+
+def draw_flow(flow: list[dict], by_number: dict[str, Ticket]) -> str:
+    """The data flow: one box per stage, left to right, in plain words."""
+    if not flow:
+        return ""
+    words = {"done": "Built", "doing": "Partly built", "waiting": "Not built yet", "plain": ""}
+    boxes = []
+    for step, stage in enumerate(flow, start=1):
+        numbers = [str(n).zfill(2) for n in stage.get("tickets", [])]
+        status = stage_status(numbers, by_number)
+        built_by = f'<p class="by">Tickets: {esc(", ".join(numbers))}</p>' if numbers else ""
+        boxes.append(
+            f'<div class="stage {status}"><div class="step">Step {step} <span>{words[status]}</span></div>'
+            f'<h3>{esc(stage.get("name"))}</h3><p>{esc(stage.get("plain"))}</p>'
+            f'<p class="io"><b>Goes in:</b> {esc(stage.get("goes_in"))}</p>'
+            f'<p class="io"><b>Comes out:</b> {esc(stage.get("comes_out"))}</p>{built_by}</div>'
+        )
+    return (
+        '<section class="slice"><h2>How it works, step by step</h2>'
+        '<p class="sub">The data moves left to right. Each step hands its result to the next.</p>'
+        f'<div class="flow">{"".join(boxes)}</div></section>'
+    )
+
+
+def draw_deliveries(tickets: list[Ticket], lines: dict) -> str:
+    """A plain sentence for every ticket, under the map."""
+    by_number = {t.number: t for t in tickets}
+    rows = []
+    for ticket in tickets:
+        status = status_of(ticket, by_number)
+        line = lines.get(ticket.number) or ticket.summary
+        rows.append(
+            f'<tr><td class="n">{esc(ticket.number)}</td><td><b>{esc(ticket.title)}</b><br>{esc(line)}</td>'
+            f'<td><span class="pill {status}">{esc(status_line(ticket, status))}</span></td></tr>'
+        )
+    return (
+        '<details open><summary>What each ticket delivers</summary>'
+        f'<table class="deliver"><tbody>{"".join(rows)}</tbody></table></details>'
+    )
+
+
+def draw_decisions(decisions: list[dict]) -> str:
+    """The choices already made: the question, the choice, why, and where it is written."""
+    if not decisions:
+        return ""
+    cards = []
+    for one in decisions:
+        tag = '<span class="open">Still open</span>' if one.get("open") else ""
+        instead = f'<p><b>Instead of:</b> {esc(one.get("instead_of"))}</p>' if one.get("instead_of") else ""
+        source = f'<p class="src">Written down in {esc(one.get("source"))}</p>' if one.get("source") else ""
+        cards.append(
+            f'<div class="dec"><h3>{esc(one.get("question"))} {tag}</h3>'
+            f'<p><b>We chose:</b> {esc(one.get("choice"))}</p>'
+            f'<p><b>Why:</b> {esc(one.get("why"))}</p>{instead}{source}</div>'
+        )
+    return (
+        '<section class="slice"><h2>Decisions already made</h2>'
+        '<p class="sub">Each one was a real choice between options. "Still open" means it will be looked at again.</p>'
+        f'<div class="decs">{"".join(cards)}</div></section>'
+    )
+
+
+def draw_list(title: str, sub_title: str, items: list[str]) -> str:
+    if not items:
+        return ""
+    lines = "".join(f"<li>{esc(item)}</li>" for item in items)
+    return f'<section class="slice"><h2>{title}</h2><p class="sub">{sub_title}</p><ul class="plain">{lines}</ul></section>'
+
+
+def draw_words(words: list[dict]) -> str:
+    if not words:
+        return ""
+    rows = "".join(f'<dt>{esc(w.get("word"))}</dt><dd>{esc(w.get("meaning"))}</dd>' for w in words)
+    return (
+        '<section class="slice"><h2>Words used on this page</h2>'
+        f'<dl class="words">{rows}</dl></section>'
+    )
+
+
+def missing_decision_records(folder: Path, decisions: list[dict]) -> list[str]:
+    """Decision record files that no decision in the story names as its source."""
+    sources = " ".join(str(d.get("source", "")) for d in decisions)
+    return [p.name for p in sorted(folder.glob("*.md")) if p.name not in sources]
+
+
+def render(title: str, goal: str, slices: list[Slice], later: list[str], note: str, story: dict) -> str:
+    """Build the whole page, in the order a newcomer needs it."""
+    everything = {t.number: t for s in slices for t in s.tickets}
     done = sum(counts(s.tickets)[0] for s in slices)
     doing = sum(counts(s.tickets)[1] for s in slices)
     total = len(everything)
     left = total - done - doing
     parts = [
-        f"<h1>{html.escape(title)}</h1>",
-        f'<p class="goal">{html.escape(goal)}</p>' if goal else "",
-        '<div class="top">'
+        f"<h1>{esc(title)}</h1>",
+        f'<p class="goal">{esc(goal)}</p>' if goal else "",
+        draw_about(story.get("about", {})),
+        draw_flow(story.get("flow", []), everything),
+        '<section class="slice"><h2>How far along it is</h2><div class="top">'
         f'<div class="tile"><b>{done} of {total}</b><span>tickets done</span></div>'
         f'<div class="tile"><b>{doing}</b><span>in progress</span></div>'
         f'<div class="tile"><b>{left}</b><span>not started</span></div>'
         f'<div class="tile"><b>{len(slices)}{" + " + str(len(later)) if later else ""}</b>'
-        f'<span>slices planned{" + later" if later else ""}</span></div></div>',
-        bar(done, doing, total),
-        f'<div class="note">{html.escape(note)}</div>' if note else "",
+        f'<span>slices planned{" + later" if later else ""}</span></div></div>'
+        + bar(done, doing, total)
+        + (f'<div class="note">{esc(note)}</div>' if note else "")
+        + '<p class="sub">A ticket is one small piece of work. A slice is a batch of tickets that '
+        "together deliver one working thing.</p></section>",
     ]
     for one in slices:
         s_done, s_doing, s_total = counts(one.tickets)
         parts.append(
-            f'<section class="slice"><h2>{html.escape(one.name)}</h2>'
+            f'<section class="slice"><h2>{esc(one.name)}</h2>'
             f'<p class="sub">{s_done} of {s_total} tickets done</p>'
             + bar(s_done, s_doing, s_total)
-            + f'<p class="here">{html.escape(next_up(one.tickets))}</p>'
+            + f'<p class="here">{esc(next_up(one.tickets))}</p>'
             + (draw_map(one.tickets) if one.tickets else "")
             + KEY
+            + draw_deliveries(one.tickets, story.get("tickets", {}))
             + "</section>"
         )
+    parts.append(draw_decisions(story.get("decisions", [])))
+    parts.append(draw_list("Left out on purpose", "Things this work will not do, so nobody waits for them.", story.get("not_doing", [])))
     if later:
         boxes = []
         for item in later:
             name, _, detail = item.partition(":")
-            boxes.append(f"<div><b>{html.escape(name.strip())}</b>{html.escape(detail.strip())}</div>")
+            boxes.append(f"<div><b>{esc(name.strip())}</b>{esc(detail.strip())}</div>")
         parts.append(
             '<section class="slice"><h2>Later, not yet cut into tickets</h2>'
             '<p class="sub">Planned in the spec. Each gets its own tickets when its turn comes.</p>'
             f'<div class="later">{"".join(boxes)}</div></section>'
         )
-    parts.append(f"<footer>Drawn from the ticket files on {date.today():%d %B %Y}. Run the skill again to refresh.</footer>")
+    parts.append(draw_words(story.get("words", [])))
+    parts.append(f"<footer>Drawn from the project's own files on {date.today():%d %B %Y}. Run the skill again to refresh.</footer>")
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        f"<title>{html.escape(title)}</title><style>{STYLE}</style></head>"
+        f"<title>{esc(title)}</title><style>{STYLE}</style></head>"
         f'<body><main>{"".join(parts)}</main></body></html>'
     )
 
@@ -347,7 +523,15 @@ def main() -> None:
     parser.add_argument("--later", action="append", default=[], help='a later slice, as "Name: one line"')
     parser.add_argument("--assume", action="append", default=[], help="NN=state, for a ticket with no Progress line")
     parser.add_argument("--note", default="")
+    parser.add_argument("--story", type=Path, help="JSON file with the project story, flow and decisions")
+    parser.add_argument("--decisions-dir", type=Path, help="folder of decision records to check the story against")
     args = parser.parse_args()
+
+    story = json.loads(args.story.read_text(encoding="utf-8")) if args.story else {}
+    if args.decisions_dir and args.decisions_dir.is_dir():
+        missing = missing_decision_records(args.decisions_dir, story.get("decisions", []))
+        if missing:
+            parser.exit(1, "These decision records are not in the story yet: " + ", ".join(missing) + "\n")
 
     slices = [read_slice(d) for d in args.tickets_dirs if d.is_dir()]
     slices = [s for s in slices if s.tickets]
@@ -360,7 +544,7 @@ def main() -> None:
                 ticket.progress = assumed[ticket.number]
         place(one.tickets)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(render(args.title, args.goal, slices, args.later, args.note), encoding="utf-8")
+    args.out.write_text(render(args.title, args.goal, slices, args.later, args.note, story), encoding="utf-8")
     done = sum(counts(s.tickets)[0] for s in slices)
     total = sum(len(s.tickets) for s in slices)
     print(f"Wrote {args.out}: {len(slices)} slice(s), {total} tickets, {done} done.")

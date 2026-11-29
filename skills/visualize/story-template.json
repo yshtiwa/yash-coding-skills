@@ -1,0 +1,33 @@
+{
+  "about": {
+    "problem": "What is wrong or missing today, for a real person. Two or three plain sentences.",
+    "who": "Who it is for, what they know, and what they may and may not do.",
+    "outcome": "What they will have when this works."
+  },
+  "flow": [
+    {
+      "name": "Short name of the step",
+      "plain": "What happens in this step, in two sentences a newcomer can follow.",
+      "goes_in": "What this step receives.",
+      "comes_out": "What it hands to the next step.",
+      "tickets": ["01"]
+    }
+  ],
+  "decisions": [
+    {
+      "question": "The choice that had to be made, as a question.",
+      "choice": "What was chosen.",
+      "why": "The reason, in one or two sentences.",
+      "instead_of": "The option turned down.",
+      "source": "docs/adr/0001-example.md",
+      "open": false
+    }
+  ],
+  "tickets": {
+    "01": "One plain sentence on what this ticket delivers."
+  },
+  "not_doing": ["One thing left out on purpose, and where it goes instead."],
+  "words": [
+    {"word": "A term used on the page", "meaning": "What it means, in one sentence."}
+  ]
+}

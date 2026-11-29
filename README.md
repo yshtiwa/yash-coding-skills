@@ -80,7 +80,7 @@ A normal day looks like this:
 | I want to... | Type |
 |---|---|
 | Know what to do next | `/next` |
-| See the whole plan and how far along it is, as a picture | `/visualize` |
+| See the whole project as a picture: what it is, the decisions, the progress | `/visualize` |
 | Plan a new feature or a new project | `/kickoff` |
 | Start the next piece of planned work | `/ticket` |
 | Decide how something should be built before building it | `/design` |
@@ -182,11 +182,13 @@ bigger path. Only you can ask for the smaller one.
 - **Use it when** you want the big picture: every slice, every ticket,
   what is done and what comes next. Good after `/kickoff` and at any point
   you lose track.
-- **What happens:** it reads the ticket files, checks their labels against
-  what is really in the repo, and draws one page: a progress bar for the
-  whole project, one for each slice, and a map of tickets from left to
-  right in the order they unblock each other. Green is done, amber is in
-  progress, blue can start now, grey is waiting.
+- **What happens:** it reads the project's own files and draws one page a
+  newcomer could follow: what the project is and who it is for; how the
+  data flows, step by step; a progress bar; a map of tickets from left to
+  right in the order they unblock each other, with a plain sentence for
+  each; every decision made so far (the question, the choice, why, and what
+  was turned down); what is left out on purpose; and the words used.
+  Green is done, amber is in progress, blue can start now, grey is waiting.
 - **You get:** `.agent-notes/overview.html`, a page that opens in any
   browser with no network. Run the skill again to refresh it.
 - **On a shared board:** if you ask, and a connector for a whiteboard tool
