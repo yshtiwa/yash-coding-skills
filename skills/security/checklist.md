@@ -33,7 +33,8 @@ apply.
 ## Personal and sensitive data
 
 - Each field is labelled non-personal, personal or sensitive, with why it
-  is kept and for how long.
+  is kept and for how long. "Not saved yet; decided when saving is built"
+  is a complete answer when nothing is saved.
 - Only what is needed is collected.
 - None in logs, errors, analytics or test fixtures.
 - Deleting one person's data reaches copies, caches and backups.

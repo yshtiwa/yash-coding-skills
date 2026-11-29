@@ -71,3 +71,8 @@ Safety and data:
 - A problem that was already there before this change lowers no score.
 - Must fix means: the ticket is not met, a test cannot fail, the bar was
   lowered, a bug is hidden, or data safety is at risk.
+- A comment or docstring is at most a Should fix. If it states something
+  the code does not do, say which words are false and suggest deleting them;
+  do not propose new wording about plans or code that does not exist yet.
+- "Not decided yet" is an acceptable answer in a comment when the project's
+  files say it is not decided. Do not ask for a guess.

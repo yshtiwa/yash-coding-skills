@@ -120,6 +120,13 @@ touched. Do not judge an unchanged diff twice. **Stop after 3 rounds.** If
 two rounds fail on the same point, stop sooner: the approach is wrong, not
 the polish.
 
+**Wording does not get its own round.** If the only open findings are about
+the wording of comments or docstrings, fix them without another judge round:
+delete anything the code does not do today, write "not decided yet" where
+the project's files say so, and check each changed sentence against the code
+yourself. Then it passes. Say in the report which sentences you changed and
+why. A comment is never a reason to stop with a decision card.
+
 After the judge finishes, run `git status` and confirm it changed no files.
 
 When it passes, save the diff fingerprint (standards section 6) and the

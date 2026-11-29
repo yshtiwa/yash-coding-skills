@@ -6,6 +6,11 @@
   contact details, identifiers), or sensitive (health, money, anything that
   could harm someone if leaked). Write the label, why the field is kept, and
   how long, next to where the field is defined.
+- **Say only what is true today.** "How long" describes what the code does
+  now, not what a later ticket will do. If nothing is saved yet, write that:
+  "held in memory for one run; not saved. How long saved copies are kept is
+  decided when saving is built." Never guess at storage that does not exist,
+  and never leave out a field's label because its future is unknown.
 - **Synthetic data only** in tests, fixtures, logs, error messages, commit
   messages and anything shown to an AI model. If data looks real, stop and
   tell the user before doing anything else.
